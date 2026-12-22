@@ -1,22 +1,30 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>중2 수학 오답 풀이장</title>
-<meta name="description" content="틀린 수학 문제를 유형별로 모으고, 비슷한 문제와 맞춤 모의고사로 다시 연습합니다.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&display=swap">
+<title>오답 다이어리</title>
+<meta name="claude:search" content="초4부터 고3까지 쓰는 수학 오답 노트 사이트. 학년을 고르고 틀린 문제를 유형별로 모아 약한 유형을 분석하고, 비슷한 문제 5개와 맞춤 모의고사로 다시 연습한다. 체크무늬와 스티커 느낌의 다이어리 화면. 오답노트, 수학 문제은행, math mistake notebook.">
+<meta name="description" content="초4부터 고3까지, 틀린 수학 문제를 유형별로 모으고 비슷한 문제와 맞춤 모의고사로 다시 연습합니다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&family=Jua&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <link rel="stylesheet" href="style.css">
 </head><body>
-<header><div class="w"><div class="who"><div><h1>중2 수학 오답 풀이장</h1><p>틀린 문제를 유형별로 모아 다시 연습합니다.</p></div><button class="sm" id="whobtn"></button></div>
+<header><div class="w"><div class="hero"><div>
+<!-- 사이트 머리말: 이름과 소개 글은 여기에서 고칩니다 (맨 위 title도 함께) -->
+<h1>오답 다이어리</h1><p>초4부터 고3까지, 틀린 문제를 모아 내 실력으로</p>
+<div id="who" class="row"><select id="grade" aria-label="학년"></select><button class="sm" id="whobtn"></button></div></div>
+<svg id="pal" viewBox="0 0 168 150" aria-hidden="true"><path d="M20 150V62q0-14 14-14h100q14 0 14 14v88z" fill="#fff"/><path d="M118 48h16q14 0 14 14v88h-22V62q0-10-8-14z" fill="#e6ebf5"/><path d="M20 104h128v46H20z" fill="#3f7fe0"/><path d="M126 104h22v46h-22z" fill="#2f66bd"/><path d="M20 112h128M20 122h128" stroke="#fff" stroke-width="3" opacity=".75"/><circle cx="60" cy="76" r="5" fill="#2a2a3c"/><circle cx="102" cy="76" r="5" fill="#2a2a3c"/><path d="M73 82q8 8 16 0" fill="none" stroke="#2a2a3c" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="48" cy="87" rx="7" ry="4.5" fill="#ffb3c6"/><ellipse cx="114" cy="87" rx="7" ry="4.5" fill="#ffb3c6"/><g transform="rotate(-14 84 34)"><path d="M22 24h98v20H22z" fill="#ffd44d"/><path d="M22 37h98v7H22z" fill="#efb92e"/><path d="M120 24l24 10-24 10z" fill="#ffe9c7"/><path d="M135 30l9 4-9 4z" fill="#2a2a3c"/><path d="M12 24h10v20H12q-5 0-5-5V29q0-5 5-5z" fill="#ff7f9f"/></g></svg></div>
 <nav aria-label="화면"><a href="#solve">오답 넣기</a><a href="#notes">오답 노트 <span id="nc"></span></a><a href="#practice">유사 문제</a><a href="#exam">모의고사</a></nav></div></header>
 <main class="w"><p id="msg" role="status" hidden></p>
+<div id="week" hidden></div>
 
-<div id="solve" style="display:grid"><ol class="guide">
+<div id="hello" class="stackg" style="gap:20px" hidden><h2>몇 학년인가요?</h2><div id="grades"></div><p class="soft">학년은 언제든 위에서 바꿀 수 있습니다. 가입 없이 바로 시작합니다.</p></div>
+
+<div id="solve" hidden><ol class="guide">
  <li><h2>1. 요청문 복사하기</h2><label class="f">내가 쓴 답 (선택)<input id="mine" type="text" autocomplete="off" placeholder="적으면 어디서 틀렸는지 짚어 줍니다"></label><button class="go" id="copy">풀이 요청문 복사</button>
   <details><summary>요청문 보기</summary><textarea id="prompt" rows="8" readonly aria-label="풀이 요청문"></textarea></details></li>
  <li><h2>2. 제미나이에 사진과 함께 보내기</h2><p>제미나이를 열어 문제 사진을 넣고, 복사한 요청문을 붙여넣어 보내세요. 이름이나 학교가 보이면 가려 주세요.</p><a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">제미나이 열기</a></li>
  <li><h2>3. 답변 붙여넣기</h2><p>답변 상자의 복사 버튼을 눌러 아래에 그대로 붙여넣으세요.</p><label class="f">제미나이 답변<textarea id="reply" rows="6" placeholder="[[상태]] ok …"></textarea></label><button class="go" id="save">오답 노트에 저장</button></li></ol>
- <div class="stackg"><div id="out" class="stackg" aria-live="polite"><div class="empty"><h2>저장한 풀이가 여기에 나옵니다</h2><p>정답, 단계별 풀이, 개념을 보고 같은 유형의 문제를 바로 풀 수 있습니다.</p></div></div>
+ <div class="stackg"><div id="out" class="stackg" aria-live="polite"><div class="empty"><h2>저장한 풀이가 여기에 나와요</h2><p>정답, 단계별 풀이, 개념을 보고 같은 유형의 문제를 바로 풀 수 있습니다.</p></div></div>
  <details><summary><b>제미나이 없이 직접 적기</b></summary><div class="stackg"><label class="f">유형<select id="mtype"></select></label><label class="f">문제<textarea id="mq" rows="3"></textarea></label><label class="f">정답<input id="ma" type="text" autocomplete="off"></label><label class="f">풀이 (선택)<textarea id="ms" rows="3"></textarea></label><div><button class="go" id="msave">오답 노트에 저장</button></div></div></details></div>
 </div>
 
@@ -29,10 +37,11 @@
 
 <div id="exam" class="stackg" style="gap:26px" hidden>
  <div class="stackg"><h2>맞춤 모의고사 만들기</h2><div class="row" style="justify-content:space-between"><h3>시험 범위</h3><button class="sm" id="allu">모두 해제</button></div><div id="units"></div>
-  <div class="row"><select id="en" style="width:auto" aria-label="문제 수"><option value="10">10문제, 20분</option><option value="20">20문제, 40분</option></select><button class="go" id="emake">모의고사 만들기</button></div><p class="soft" id="mixmsg"></p></div>
+  <div class="row"><select id="en" style="width:auto" aria-label="문제 수"></select><button class="go" id="emake">모의고사 만들기</button></div><p class="soft" id="mixmsg"></p></div>
  <div id="equiz" aria-live="polite"></div><div id="esetwrap"><h2>지난 모의고사</h2><div id="esets"></div></div></div>
 
 <div id="me" class="stackg" style="gap:30px" hidden>
+ <section class="stackg"><h2>다이어리 색</h2><div class="pick" id="looks"></div></section>
  <section><h2>누가 풀고 있나요?</h2><p class="soft">한 기기를 함께 쓰면 별명을 나누어 주세요. 비밀번호가 없어 서로의 기록을 볼 수 있습니다. 실명은 쓰지 마세요.</p><div id="users"></div>
   <form id="addu" class="row" style="margin-top:14px"><input id="nick" type="text" maxlength="12" autocomplete="off" placeholder="새 별명" aria-label="새 별명" style="width:auto;flex:1 1 160px"><button class="go">추가</button></form></section>
  <section class="stackg"><h2>기록 옮기기</h2><p>기록은 이 기기의 이 브라우저에만 있습니다. 방문 기록을 지우면 함께 사라지니 가끔 파일로 저장해 두세요.</p><div class="row"><button class="go" id="exp">지금 기록을 파일로 저장</button></div><label class="f">저장한 파일 불러오기<input id="imp" type="file" accept=".json,application/json"></label></section></div>
@@ -40,5 +49,7 @@
 <footer class="w">학습 기록은 서버로 보내지 않고 이 브라우저에만 저장합니다. AI 풀이는 틀릴 수 있으니 답지와 꼭 비교하세요.</footer>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
-<script src="types.js"></script><script src="problems.js"></script><script src="app.js"></script>
+<script src="types.js"></script>
+<script src="p-e4.js"></script><script src="p-e5.js"></script><script src="p-e6.js"></script><script src="p-m1.js"></script><script src="p-m2.js"></script><script src="p-m3.js"></script><script src="p-h1.js"></script><script src="p-h2.js"></script><script src="p-h3.js"></script>
+<script src="app.js"></script>
 </body></html>
