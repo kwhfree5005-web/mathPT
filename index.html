@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>중2 수학 오답 풀이장</title>
+<meta name="description" content="틀린 수학 문제를 유형별로 모으고, 비슷한 문제와 맞춤 모의고사로 다시 연습합니다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header><div class="w"><div class="who"><div><h1>중2 수학 오답 풀이장</h1><p>틀린 문제를 유형별로 모아 다시 연습합니다.</p></div><button class="sm" id="whobtn"></button></div>
+<nav aria-label="화면"><a href="#solve">오답 넣기</a><a href="#notes">오답 노트 <span id="nc"></span></a><a href="#practice">유사 문제</a><a href="#exam">모의고사</a></nav></div></header>
+<main class="w"><p id="msg" role="status" hidden></p>
+
+<div id="solve" style="display:grid"><ol class="guide">
+ <li><h2>1. 요청문 복사하기</h2><label class="f">내가 쓴 답 (선택)<input id="mine" type="text" autocomplete="off" placeholder="적으면 어디서 틀렸는지 짚어 줍니다"></label><button class="go" id="copy">풀이 요청문 복사</button>
+  <details><summary>요청문 보기</summary><textarea id="prompt" rows="8" readonly aria-label="풀이 요청문"></textarea></details></li>
+ <li><h2>2. 제미나이에 사진과 함께 보내기</h2><p>제미나이를 열어 문제 사진을 넣고, 복사한 요청문을 붙여넣어 보내세요. 이름이나 학교가 보이면 가려 주세요.</p><a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">제미나이 열기</a></li>
+ <li><h2>3. 답변 붙여넣기</h2><p>답변 상자의 복사 버튼을 눌러 아래에 그대로 붙여넣으세요.</p><label class="f">제미나이 답변<textarea id="reply" rows="6" placeholder="[[상태]] ok …"></textarea></label><button class="go" id="save">오답 노트에 저장</button></li></ol>
+ <div class="stackg"><div id="out" class="stackg" aria-live="polite"><div class="empty"><h2>저장한 풀이가 여기에 나옵니다</h2><p>정답, 단계별 풀이, 개념을 보고 같은 유형의 문제를 바로 풀 수 있습니다.</p></div></div>
+ <details><summary><b>제미나이 없이 직접 적기</b></summary><div class="stackg"><label class="f">유형<select id="mtype"></select></label><label class="f">문제<textarea id="mq" rows="3"></textarea></label><label class="f">정답<input id="ma" type="text" autocomplete="off"></label><label class="f">풀이 (선택)<textarea id="ms" rows="3"></textarea></label><div><button class="go" id="msave">오답 노트에 저장</button></div></div></details></div>
+</div>
+
+<div id="notes" class="stackg" style="gap:30px" hidden><div id="stat" class="stackg"></div>
+ <div id="listwrap"><div class="row" style="justify-content:space-between"><h2>저장된 오답</h2><select id="filter" style="width:auto;max-width:100%" aria-label="유형으로 거르기"></select></div><div id="list"></div></div></div>
+
+<div id="practice" class="stackg" style="gap:26px" hidden>
+ <div class="row"><select id="ptype" style="width:auto;max-width:100%;flex:1 1 220px" aria-label="연습할 유형"></select><button class="go" id="make">5문제 풀기</button></div>
+ <div id="quiz" aria-live="polite"></div><div id="setwrap"><h2>지난 연습</h2><div id="sets"></div></div></div>
+
+<div id="exam" class="stackg" style="gap:26px" hidden>
+ <div class="stackg"><h2>맞춤 모의고사 만들기</h2><div class="row" style="justify-content:space-between"><h3>시험 범위</h3><button class="sm" id="allu">모두 해제</button></div><div id="units"></div>
+  <div class="row"><select id="en" style="width:auto" aria-label="문제 수"><option value="10">10문제, 20분</option><option value="20">20문제, 40분</option></select><button class="go" id="emake">모의고사 만들기</button></div><p class="soft" id="mixmsg"></p></div>
+ <div id="equiz" aria-live="polite"></div><div id="esetwrap"><h2>지난 모의고사</h2><div id="esets"></div></div></div>
+
+<div id="me" class="stackg" style="gap:30px" hidden>
+ <section><h2>누가 풀고 있나요?</h2><p class="soft">한 기기를 함께 쓰면 별명을 나누어 주세요. 비밀번호가 없어 서로의 기록을 볼 수 있습니다. 실명은 쓰지 마세요.</p><div id="users"></div>
+  <form id="addu" class="row" style="margin-top:14px"><input id="nick" type="text" maxlength="12" autocomplete="off" placeholder="새 별명" aria-label="새 별명" style="width:auto;flex:1 1 160px"><button class="go">추가</button></form></section>
+ <section class="stackg"><h2>기록 옮기기</h2><p>기록은 이 기기의 이 브라우저에만 있습니다. 방문 기록을 지우면 함께 사라지니 가끔 파일로 저장해 두세요.</p><div class="row"><button class="go" id="exp">지금 기록을 파일로 저장</button></div><label class="f">저장한 파일 불러오기<input id="imp" type="file" accept=".json,application/json"></label></section></div>
+</main>
+<footer class="w">학습 기록은 서버로 보내지 않고 이 브라우저에만 저장합니다. AI 풀이는 틀릴 수 있으니 답지와 꼭 비교하세요.</footer>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="types.js"></script><script src="problems.js"></script><script src="app.js"></script>
+</body></html>
