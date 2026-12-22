@@ -89,6 +89,8 @@ label.f{display:grid;gap:5px;font-weight:600;font-size:15px}label.f textarea,lab
 .pick{display:flex;flex-wrap:wrap;gap:8px}.pick button{gap:10px}.pick i{width:22px;height:22px;border-radius:50%;flex:none}.pick [aria-pressed=true]{border:2px solid var(--at)}
 input[type=file]{max-width:100%}footer{color:var(--soft);font-size:14px;padding-bottom:40px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#own{justify-items:center;max-width:34em}#own .go{min-height:54px;padding-inline:30px;font-size:17px}#own select{width:auto;margin-left:6px}
+#drop:has(#own:not([hidden])) label.btn{background:none;border-color:var(--line);color:inherit;min-height:44px;padding:6px 16px;font-size:14px}#drop:has(#own:not([hidden])) .row{order:2}
 </style>
 </head><body>
 <header><svg id="curve" viewBox="0 0 600 260" aria-hidden="true"><path d="M0 200H600M150 0V260" stroke-width="1.5"/><path d="M0 130C50 20 100 20 150 130S250 240 300 130 400 20 450 130 550 240 600 130" stroke-width="3"/><path d="M190 -20C260 330 400 330 470 -20" stroke-width="3"/></svg><div class="w"><div class="hero"><div>
@@ -104,8 +106,9 @@ input[type=file]{max-width:100%}footer{color:var(--soft);font-size:14px;padding-
 
 <div id="solve" hidden>
  <div class="stackg"><div id="drop"><img id="shot" alt="올린 문제 사진" hidden><div id="ask" class="stackg"><h2>틀린 문제를 넣어 주세요</h2><p class="mouse">사진 파일을 끌어다 놓거나 붙여넣어도 됩니다.</p></div>
-  <div class="row"><label class="btn go touch">사진 찍기<input id="cam" type="file" accept="image/*" capture="environment"></label><label class="btn pickf">사진 고르기<input id="file" type="file" accept="image/*" multiple></label><button id="stop" hidden>멈추기</button></div></div>
-  <p class="soft">사진을 넣으면 AI가 바로 풀이합니다. 사진은 풀이를 위해 AI 회사로 전송되고, 이 사이트에는 저장하지 않습니다. 이름이나 얼굴은 나오지 않게 찍어 주세요.</p></div>
+  <div class="row"><label class="btn go touch">사진 찍기<input id="cam" type="file" accept="image/*" capture="environment"></label><label class="btn pickf">사진 고르기<input id="file" type="file" accept="image/*" multiple></label><button id="stop" hidden>멈추기</button></div>
+  <div id="own" class="stackg" hidden><button class="go" id="send">내 AI로 풀이 받기</button><p class="soft" id="how"></p><label class="soft" id="aipick">사용할 AI <select id="ai"></select></label></div></div>
+  <p class="soft" id="priv"></p></div>
  <div id="out" class="stackg" aria-live="polite"></div>
 </div>
 
@@ -131,7 +134,7 @@ input[type=file]{max-width:100%}footer{color:var(--soft);font-size:14px;padding-
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
 <script>
-// 풀이 서버 주소: 구글 앱스 스크립트를 배포하고 받은 주소를 따옴표 안에 넣습니다
+// 비워 두면 학생이 자기 AI(펜즈 계정 등)로 풀이합니다. 풀이 서버를 만들면 그 주소를 따옴표 안에 넣습니다
 const RELAY="";
 </script>
 <script>
@@ -1672,11 +1675,13 @@ addEventListener('storage',e=>{if(e.key===KEY){read();cur=null;setup();go(view)}
 const parts=t=>{const o={};let k=null;for(const l of t.replace(/^\s*```.*$/gm,'').split('\n')){const m=l.match(/^\s*\**\\?\[\\?\[(.+?)\\?\]\\?\]\**\s*(.*)$/);if(m){k=m[1].trim();o[k]=m[2]}else if(k)o[k]+='\n'+l}for(const i in o)o[i]=o[i].trim();return o};
 const addW=d=>{me().W.unshift({at:Date.now(),g:GR(),concept:'',mistake:'',mine:'',n:1,ok:false,flag:false,...d,id:d.id||uid()});save();return me().W[0]};
 const steps=s=>'<ol class="steps">'+(Array.isArray(s)?s:String(s||'').split('\n')).filter(x=>x.trim()).map(x=>`<li><div class="math">${esc(x.trim())}</div></li>`).join('')+'</ol>';
-const body=d=>`<section><h3>정답</h3><p class="ans math">${esc(d.answer)}</p></section>${d.steps?`<section><h3>풀이</h3>${steps(d.steps)}</section>`:''}${d.concept?`<section><h3>꼭 알아둘 개념</h3><p class="math">${esc(d.concept)}</p></section>`:''}${d.mistake?`<section><h3>${d.mine?'틀린 까닭':'흔한 실수'}</h3><p class="math">${esc(d.mistake)}</p></section>`:''}`;
+const body=d=>`${d.answer?`<section><h3>정답</h3><p class="ans math">${esc(d.answer)}</p></section>`:''}${d.steps?`<section><h3>풀이</h3>${steps(d.steps)}</section>`:''}${d.concept?`<section><h3>꼭 알아둘 개념</h3><p class="math">${esc(d.concept)}</p></section>`:''}${d.mistake?`<section><h3>${d.mine?'틀린 까닭':'흔한 실수'}</h3><p class="math">${esc(d.mistake)}</p></section>`:''}`;
 const opts=(sel,all)=>{const L=MT(),u=[...new Set(L.map(t=>t[1]))],o=t=>`<option value="${t[0]}"${t[0]===sel?' selected':''}>${t[2]}</option>`;return u.map(x=>`<optgroup label="${x}">${L.filter(t=>t[1]===x).map(o).join('')}</optgroup>`).join('')+(all?o(TYPES.find(t=>t[0]==='z0')):'')};
 const card=d=>`<article class="res" data-card="${esc(d.id)}"><div class="row"><span class="tag">${esc(tn(d.type))}</span><span class="soft">오답 노트에 저장했습니다</span></div><p class="pre math" style="font-size:17px">${esc(d.q)}</p>${d.mine?`<p class="math soft">내가 쓴 답: ${esc(d.mine)}</p>`:''}${body(d)}<section class="stackg"><div class="row">${d.type==='z0'?'':`<button class="go" data-prac="${esc(d.type)}">비슷한 문제 5개 풀기</button>`}<button class="sm" data-del="${esc(d.id)}">잘못 읽었어요, 지우기</button></div><label class="f">유형이 다르면 바꾸기<select data-type="${esc(d.id)}">${opts(d.type,1)}</select></label></section></article>`;
-const idle=()=>{$('out').innerHTML='<div class="empty"><h2>풀이가 여기에 나옵니다</h2><p>정답, 단계별 풀이, 꼭 알아둘 개념을 보여 주고 유형별로 저장합니다.</p></div>'};
-let sample=null,busy=null;if(!RELAY&&window.claude?.use)window.claude.use('sample').then(x=>sample=x).catch(()=>{});
+const OWN=()=>!RELAY&&!sample,TOUCH=matchMedia('(pointer:coarse)').matches;
+const idle=()=>{$('out').innerHTML=OWN()?`<div class="empty"><h2>풀이가 여기에 나옵니다</h2><p>AI가 쓴 답을 복사한 뒤 아래 버튼을 누르면 풀이가 정리되고 유형별로 저장됩니다.</p><button class="go" id="get">복사한 풀이 가져오기</button><label class="f" id="pbox" style="width:100%" hidden>여기에 붙여넣으세요<textarea id="paste" rows="5"></textarea></label></div>`:'<div class="empty"><h2>풀이가 여기에 나옵니다</h2><p>정답, 단계별 풀이, 꼭 알아둘 개념을 보여 주고 유형별로 저장합니다.</p></div>';
+ $('priv').textContent=OWN()?'사진은 이 사이트로 전송되거나 저장되지 않습니다. 학생이 고른 AI에 직접 보냅니다. 이름이나 얼굴은 나오지 않게 찍어 주세요.':'사진을 넣으면 AI가 바로 풀이합니다. 사진은 풀이를 위해 AI 회사로 전송되고, 이 사이트에는 저장하지 않습니다. 이름이나 얼굴은 나오지 않게 찍어 주세요.'};
+let sample=null,busy=null;if(!RELAY&&window.claude?.use)window.claude.use('sample').then(x=>{sample=x;if(x&&view==='solve'&&!busy)idle()}).catch(()=>{});
 const shrink=async f=>{const b=await createImageBitmap(f),k=Math.min(1,1568/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.86)};
 const blob=u=>{const t=atob(u.split(',')[1]),a=new Uint8Array(t.length);for(let i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return new Blob([a],{type:'image/jpeg'})};
 const ERR={limit:'오늘 사이트 전체의 풀이 횟수를 모두 썼습니다. 내일 다시 이용해 주세요.',busy:'지금 이용하는 사람이 많습니다. 잠시 뒤 다시 넣어 주세요.',setup:'풀이 서버 설정에 문제가 있습니다. 선생님께 알려 주세요.',off:'사진 풀이가 아직 연결되지 않았습니다. 유사 문제와 모의고사는 지금도 쓸 수 있습니다.',rate_limited:'AI 사용 한도에 걸렸습니다. 잠시 뒤 다시 넣어 주세요.',not_granted:'AI 사용을 허용해야 풀이할 수 있습니다. 새로고침한 뒤 허용을 눌러 주세요.',photo:'이 사진은 열 수 없습니다. JPG나 PNG 사진을 넣어 주세요.'};
@@ -1684,18 +1689,52 @@ const askAI=async(u,signal)=>{
  if(RELAY){const r=await fetch(RELAY,{method:'POST',body:JSON.stringify({g:GR(),img:u.split(',')[1]}),signal}),j=await r.json();if(!j.text)throw{code:j.error||'busy'};return j.text}
  if(!sample)throw{code:'off'};
  return(await sample(solvePrompt(GN[GR()],MT()),{images:blob(u),modelTier:'complex',cache:false,signal})).text};
+const take=t=>{const g=GR(),L=[];let why='';
+ for(const b of t.replace(/^\s*```.*$/gm,'').split(/^\s*={3,}\s*$/m)){const p=parts(b);if(/\bno\b/i.test(p['상태']||''))why='수학 문제를 찾지 못했습니다.';
+  if(/unclear|\bno\b/i.test(p['상태']||'')||!p['문제']||!p['정답']||!p['풀이'])continue;
+  const c=TYPES.find(t=>t[3]===g&&new RegExp('\\b'+t[0]+'\\b').test(p['유형']||''))?.[0]||'z0',old=mW().find(w=>w.q===p['문제']);
+  L.push(card(old||addW({src:'photo',type:c,q:p['문제'],answer:p['정답'],steps:p['풀이'],concept:p['개념']||'',mistake:p['실수']||'',mine:p['내답']||''})))}
+ return L.length?L:[`<div class="empty"><h2>이 사진은 풀지 못했습니다</h2><p>${why||'글자가 흐리거나 잘렸습니다.'} 문제 하나가 화면에 꽉 차도록 다시 찍어 주세요.</p></div>`]};
+/* 학생 본인의 AI로 풀기: 요청 내용을 사진 아래에 그려 넣어, 사진 한 장만 보내면 되게 한다 */
+const AIS={gemini:['제미나이','https://gemini.google.com/app'],gpt:['챗GPT','https://chatgpt.com/'],copilot:['코파일럿','https://copilot.cloud.microsoft/']};
+$('ai').innerHTML=Object.entries(AIS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+let pack=null,shotURL='';
+const askText=()=>`위 사진의 수학 문제를 ${GN[GR()]} 수준으로 풀어 주세요. 틀렸다고 표시된 문제가 있으면 그 문제를, 없으면 가장 큰 문제 하나를 풀어 주세요. 손글씨는 제가 쓴 풀이입니다.
+답은 코드 블록 하나 안에 아래 형식 그대로만 써 주세요. 수식은 $ 사이에 LaTeX로 씁니다.
+[[문제]] 문제 전문
+[[유형]] 아래 목록의 코드 하나
+[[정답]] 정답만
+[[풀이]] 한 줄에 한 단계씩 쉽게
+[[개념]] 꼭 필요한 개념 한 문장
+[[내답]] 제가 쓴 답 (없으면 비움)
+[[실수]] 틀린 까닭이나 흔한 실수
+유형 목록: ${MT().map(t=>t[0]+'='+t[2]).join(', ')}`;
+const compose=async f=>{const b=await createImageBitmap(f),W=1080,k=Math.min(W/b.width,1300/b.height),pw=b.width*k,ph=b.height*k,c=document.createElement('canvas'),x=c.getContext('2d'),F='26px "Gothic A1","Malgun Gothic","Apple SD Gothic Neo",sans-serif';x.font=F;
+ const L=[];for(const p of askText().split('\n')){let l='';for(const w of p.split(' ')){if(l&&x.measureText(l+' '+w).width>W-60){L.push(l);l=w}else l=l?l+' '+w:w}L.push(l)}
+ c.width=W;c.height=Math.round(ph+50+L.length*37);x.fillStyle='#fff';x.fillRect(0,0,W,c.height);x.drawImage(b,(W-pw)/2,0,pw,ph);x.fillStyle='#1a1a1a';x.fillRect(0,ph+6,W,3);x.font=F;x.textBaseline='top';L.forEach((l,i)=>x.fillText(l,30,ph+28+i*37));
+ return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/png'))};
+const prepare=async f=>{try{pack=await compose(f)}catch{return say(ERR.photo,true)}
+ URL.revokeObjectURL(shotURL);$('shot').src=shotURL=URL.createObjectURL(f);$('shot').hidden=false;$('ask').hidden=true;$('own').hidden=false;$('file').value=$('cam').value='';$('aipick').hidden=TOUCH;
+ $('how').textContent=TOUCH?'누르면 공유 창이 열립니다. 쓰는 AI 앱을 고르고 보내세요. 답이 나오면 복사해서 돌아오면 됩니다.':'새 창이 열리면 Ctrl+V를 누르고 보내세요. 답이 나오면 복사해서 돌아오면 됩니다.'};
+$('send').onclick=async()=>{const file=new File([pack],'mathPT.png',{type:'image/png'});
+ if(TOUCH&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')say('공유 창을 열지 못했습니다. 크롬이나 사파리에서 열어 주세요.',true)}return}
+ try{await navigator.clipboard.write([new ClipboardItem({'image/png':pack})])}catch{const a=document.createElement('a');a.href=URL.createObjectURL(pack);a.download='mathPT.png';a.click();say('사진을 내려받았습니다. 열린 AI 창에 mathPT.png 파일을 넣어 주세요.',true)}
+ window.open(AIS[$('ai').value][1],'_blank','noopener')};
+const bring=t=>{t=t.trim();if(!t)return say('AI의 답을 먼저 복사해 주세요.');let L;
+ if(/\[\[.+?\]\]/.test(t))L=take(t);
+ else if(t.length<20||/^https?:\S+$/.test(t))return say('복사한 내용이 풀이가 아닌 것 같습니다. AI의 답을 복사한 뒤 다시 눌러 주세요.',true);
+ else{const old=mW().find(w=>w.steps===t);L=[card(old||addW({src:'photo',type:'z0',q:'사진으로 푼 문제 ('+day(Date.now())+')',answer:'',steps:t.replace(/\*\*|^#+ /gm,'')}))];say('유형을 읽지 못했습니다. 풀이 아래에서 유형을 골라 주세요.',true)}
+ $('out').innerHTML=L.join('')+'<div><button id="again">다음 풀이 가져오기</button></div>';math($('out'));$('own').hidden=true;$('ask').hidden=false;$('out').scrollIntoView({block:'nearest'})};
+$('out').addEventListener('click',async e=>{if(e.target.id==='again')return idle();if(e.target.id!=='get')return;
+ try{bring(await navigator.clipboard.readText())}catch{$('pbox').hidden=false;$('paste').focus()}});
+$('out').addEventListener('input',e=>{if(e.target.id==='paste')bring(e.target.value)});
 const solve=async files=>{
- files=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic)$/i.test(f.name)).slice(0,5);if(!files.length||busy)return;
+ files=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic)$/i.test(f.name)).slice(0,5);if(!files.length||busy)return;if(OWN())return prepare(files[0]);
  say('');busy=new AbortController();const g=GR(),done=[];$('drop').classList.add('on');$('stop').hidden=false;$('ask').hidden=true;
  try{for(const[i,f]of files.entries()){
   let u;try{u=await shrink(f)}catch{throw{code:'photo'}}
   $('shot').src=u;$('shot').hidden=false;$('out').innerHTML=`<div class="empty"><h2>풀이하고 있습니다${files.length>1?` (${i+1}/${files.length})`:''}</h2><p>보통 1분 안에 끝납니다.</p><div class="load"><i></i></div></div>`+done.join('');math($('out'));if(!done.length)$('out').scrollIntoView({block:'nearest'});
-  const t=await askAI(u,busy.signal);if(g!==GR())throw{name:'AbortError'};let ok=0,why='';
-  for(const b of t.replace(/^\s*```.*$/gm,'').split(/^\s*={3,}\s*$/m)){const p=parts(b);if(/\bno\b/i.test(p['상태']||''))why='수학 문제를 찾지 못했습니다.';
-   if(!/ok/i.test(p['상태']||'')||!p['문제']||!p['정답']||!p['풀이'])continue;
-   const c=TYPES.find(t=>t[3]===g&&new RegExp('\\b'+t[0]+'\\b').test(p['유형']||''))?.[0]||'z0',old=mW().find(w=>w.q===p['문제']);
-   done.push(card(old||addW({src:'photo',type:c,q:p['문제'],answer:p['정답'],steps:p['풀이'],concept:p['개념']||'',mistake:p['실수']||'',mine:p['내답']||''})));ok++}
-  if(!ok)done.push(`<div class="empty"><h2>이 사진은 풀지 못했습니다</h2><p>${why||'글자가 흐리거나 잘렸습니다.'} 문제 하나가 화면에 꽉 차도록 다시 찍어 주세요.</p></div>`)}
+  const t=await askAI(u,busy.signal);if(g!==GR())throw{name:'AbortError'};done.push(...take(t))}
  }catch(e){if(e?.name!=='AbortError'&&e?.code!=='cancelled')done.push(`<div class="empty"><h2>풀이하지 못했습니다</h2><p>${ERR[e?.code]||'인터넷 연결을 확인하고 다시 넣어 주세요.'}</p></div>`)}
  busy=null;$('drop').classList.remove('on');$('stop').hidden=true;$('ask').hidden=false;$('file').value=$('cam').value='';
  if(done.length){$('out').innerHTML=done.join('');math($('out'));if(view==='solve')$('out').scrollIntoView({block:'nearest'})}else{idle();$('shot').hidden=true}};
@@ -1742,7 +1781,7 @@ const setup=()=>{const u=user();document.documentElement.dataset.look=DB.look;UN
  $('en').innerHTML=[10,20].map(n=>`<option value="${n}">${n}문제, ${n*HI()}분</option>`).join('');
  $('looks').innerHTML=LOOKS.map(([k,n,c])=>`<button data-look="${k}" aria-pressed="${k===DB.look}"><i style="background:${c}"></i>${n}</button>`).join('');draw()};
 $('grade').innerHTML=GRADES.map(([g,n])=>`<option value="${g}">${n}</option>`).join('');$('grades').innerHTML=GRADES.map(([g,n])=>`<button data-grade="${g}">${n}</button>`).join('');
-const setGrade=g=>{user().g=g;cur=curBy.practice=curBy.exam=null;flt='';idle();$('shot').hidden=true;save();setup()};
+const setGrade=g=>{user().g=g;cur=curBy.practice=curBy.exam=null;flt='';idle();$('shot').hidden=true;$('own').hidden=true;$('ask').hidden=false;save();setup()};
 $('grade').onchange=e=>{setGrade(e.target.value);go(view==='hello'?'exam':view)};
 const range=()=>MT().filter(t=>$('u'+UN.indexOf(t[1]))?.checked).map(t=>t[0]);
 const mix=()=>{const R=range(),c=count().filter(x=>R.includes(x[0]));$('mixmsg').textContent=!R.length?'시험 범위를 하나 이상 골라 주세요.':c.length?`‘${c.slice(0,3).map(x=>tn(x[0])).join('’, ‘')}’처럼 많이 틀린 유형을 더 많이 냅니다. 나머지는 범위 안에서 고르게 냅니다.`:'이 범위에는 저장된 오답이 없어 모든 유형에서 고르게 냅니다.';$('allu').textContent=UN.every((u,i)=>$('u'+i).checked)?'모두 해제':'모두 선택'};
@@ -1777,7 +1816,7 @@ const grade=()=>{const s=find(cur);if(!s||s.done)return;s.done=true;s.end=Date.n
 $('make').onclick=()=>make($('ptype').value);
 
 /* 별명, 내보내기, 불러오기 */
-const swap=()=>{cur=curBy.practice=curBy.exam=null;flt='';idle();$('shot').hidden=true;save();setup();if(!user().g)go('hello')};
+const swap=()=>{cur=curBy.practice=curBy.exam=null;flt='';idle();$('shot').hidden=true;$('own').hidden=true;$('ask').hidden=false;save();setup();if(!user().g)go('hello')};
 $('whobtn').onclick=()=>go('me');
 $('addu').onsubmit=e=>{e.preventDefault();const n=$('nick').value.trim();if(!n)return;if(DB.users.some(u=>u.name===n))return say('이미 있는 별명입니다.');const id=uid();DB.users.push({id,name:n,g:'',off:{}});DB.data[id]=blank();DB.cur=id;$('nick').value='';swap()};
 $('exp').onclick=()=>{if(window.claude)return say('미리보기 화면에서는 파일로 저장할 수 없습니다. GitHub에 올린 사이트에서 써 주세요.');const u=DB.users.find(u=>u.id===DB.cur),d=new Date(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'odap2',name:u.name,data:me()})],{type:'application/json'}));a.download=`mathPT-${u.name.replace(/[^\p{L}\p{N}]/gu,'')}-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);say('기록 파일을 저장했습니다.')};
