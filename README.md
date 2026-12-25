@@ -17,6 +17,7 @@
 | index.html | 학생이 쓰는 사이트. 문제 20,391개가 함께 들어 있습니다 |
 | review.html | 선생님 검토용. 문제를 고치거나 숨긴 뒤 `fixes.json`을 내려받습니다 |
 | fixes.json | (선택) 고친 문제. 이 폴더에 올리면 사이트에 반영됩니다 |
+| mathpt-icon.png, mathpt-app.json | 휴대폰 홈 화면에 추가할 때 쓰는 아이콘과 이름 |
 | pass.json | (선택) 바꾼 채점 비밀번호. 올리면 모든 기기에 적용됩니다 |
 | mathPT-server.txt | (선택) 사진 풀이 서버를 직접 만들 때 쓰는 코드 |
 

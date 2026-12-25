@@ -1,0 +1,26 @@
+{
+ "name": "SKYmathPT",
+ "short_name": "SKYmathPT",
+ "description": "초4부터 고3까지 쓰는 수학 오답·유사 문제·모의고사",
+ "lang": "ko",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "minimal-ui",
+ "background_color": "#a5d8ff",
+ "theme_color": "#a5d8ff",
+ "icons": [
+  {
+   "src": "mathpt-icon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "mathpt-icon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
