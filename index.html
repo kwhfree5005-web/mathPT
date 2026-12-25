@@ -170,6 +170,7 @@ body.pr>*:not(#print){display:none!important}body.pr #print{display:block}
  <section class="stackg"><h2>화면 색</h2><div class="pick" id="looks"></div></section>
  <section><h2>누가 풀고 있나요?</h2><p class="soft">한 기기를 함께 쓰면 별명을 나누어 주세요. 비밀번호가 없어 서로의 기록을 볼 수 있습니다. 실명은 쓰지 마세요.</p><div id="users"></div>
   <form id="addu" class="row" style="margin-top:14px"><input id="nick" type="text" maxlength="12" autocomplete="off" placeholder="새 별명" aria-label="새 별명" style="width:auto;flex:1 1 160px"><button class="go">추가</button></form></section>
+ <section class="stackg" id="pwsec"><h2>채점 비밀번호</h2><p class="soft">선생님만 바꿔 주세요. 지금 비밀번호를 알아야 바꿀 수 있습니다.</p><div id="pwbox"><button id="pwgo">비밀번호 바꾸기</button></div></section>
  <section class="stackg"><h2>오류 신고함</h2><div id="reps" class="stackg"></div></section>
  <section class="stackg"><h2>기록 옮기기</h2><p>기록은 이 기기의 이 브라우저에만 있습니다. 방문 기록을 지우면 함께 사라지니 가끔 파일로 저장해 두세요.</p><div class="row"><button class="go" id="exp">지금 기록을 파일로 저장</button></div><label class="f">저장한 파일 불러오기<input id="imp" type="file" accept=".json,application/json"></label></section></div>
 </main>
@@ -183,6 +184,7 @@ const RELAY="";
 // 오류 신고를 받을 구글 폼 주소. 비워 두면 학생이 공유하기로 선생님께 보냅니다
 const REPORT="";
 // 유사 문제와 모의고사를 채점할 때 넣는 비밀번호. 이 파일은 누구나 볼 수 있으니 다른 곳에서 쓰는 비밀번호는 넣지 마세요. 비워 두면 묻지 않습니다
+// 사이트의 ‘비밀번호 바꾸기’로 바꾸었거나 pass.json을 올렸으면 그 비밀번호를 먼저 씁니다
 const PASS="1234";
 // 방문자 수를 세는 이름. 사이트 주소를 바꾸면 이 이름도 바꾸세요
 const COUNTER="kwhfree5005-web.github.io/mathPT";
@@ -757,9 +759,29 @@ const mark=x=>{const now=Date.now(),o=wOf('b-'+x.id),p=x.w&&wOf(x.w);x.b={};if(o
  if(p)again(p,x,now);if(o)again(o,x,now);if(!right(x))wrong(x)};
 const unmark=(x,end)=>{for(const i of new Set(['b-'+x.id,x.w])){const w=wOf(i),b=x.b?.[i];if(!w)continue;if(b&&Math.max(w.at,w.rat||0)<=end){const[n,ok,r,rat,k,due,at]=b;Object.assign(w,{n,ok:!!ok,r,rat,k,due,at})}else if(!right(x)&&i!==x.w)unwrong(x)}};
 // 비밀번호 칸: 누른 단추가 있는 줄 아래에 연다. 맞으면 fn을 실행한다. 전에 틀린 문제를 다시 푸는 복습은 묻지 않는다
-const lock=s=>PASS&&s&&!s.done&&!s.re;
-const askPass=(b,t,fn)=>{document.querySelector('.pw')?.remove();const f=document.createElement('form');f.className='rep pw';f.innerHTML=`<label class="f">${t}<input type="password" maxlength="40" autocomplete="new-password" placeholder="선생님께 여쭤보세요"></label><p class="mk" style="font-size:15px" role="alert" hidden>비밀번호가 맞지 않습니다.</p><div class="row"><button class="go">확인</button><button type="button" data-pwx="1">취소</button></div>`;
- const i=f.querySelector('input');f.onsubmit=e=>{e.preventDefault();if(i.value.trim()===PASS){f.remove();fn()}else{f.querySelector('[role=alert]').hidden=false;i.value='';i.focus()}};(b.closest('.tools,.row')||b).after(f);i.focus()};
+/* 바꾼 비밀번호: 이 브라우저(PK)와 GitHub에 올린 pass.json 중 나중에 바꾼 것을 쓴다. 숫자는 그대로 적지 않고 섞은 값으로 둔다 */
+const PK='odap2.pass',okP=j=>j&&typeof j.p==='string'&&/^[0-9a-z]{6,}$/.test(j.p)&&+j.at>0?{p:j.p,at:+j.at}:null;let filePass=null,memPass=null;
+const mixP=t=>{let a=0xdeadbeef,b=0x41c6ce57;for(const c of 'SKYmathPT:'+t){const n=c.codePointAt(0);a=Math.imul(a^n,2654435761);b=Math.imul(b^n,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36).padStart(6,'0')};
+const nowPass=()=>{let l=memPass;try{l=okP(JSON.parse(localStorage.getItem(PK)))||l}catch{}return[l,filePass].filter(Boolean).sort((a,b)=>b.at-a.at)[0]||null};
+const passOK=v=>{const c=nowPass();return c?mixP(v.trim())===c.p:v.trim()===PASS},hasPass=()=>!!(PASS||nowPass());
+if(!window.claude&&/^https?:$/.test(location.protocol))fetch('pass.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{filePass=okP(j);pwIdle()}).catch(()=>{});
+const pwIdle=()=>{$('pwsec').hidden=!hasPass();if(!$('pwbox').querySelector('form'))$('pwbox').innerHTML='<button id="pwgo">비밀번호 바꾸기</button>'};
+// 1단계에서 지금 비밀번호를 확인하고, 2단계에서 새 비밀번호를 두 번 받아 같을 때만 바꾼다
+const pwForm=step=>{const F=(id,t)=>`<label class="f">${t}<input id="${id}" type="password" maxlength="${step===1?40:4}" ${step===1?'':'inputmode="numeric" '}autocomplete="new-password"></label>`;
+ $('pwbox').innerHTML=`<form class="rep">${step===1?F('pw0','지금 비밀번호'):F('pw1','새 비밀번호 (숫자 4자리)')+F('pw2','새 비밀번호 한 번 더')}<p class="mk" style="font-size:15px" role="alert" hidden></p><div class="row"><button class="go">${step===1?'다음':'바꾸기'}</button><button type="button" id="pwno">취소</button></div></form>`;
+ const f=$('pwbox').firstChild,bad=(t,...L)=>{const e=f.querySelector('[role=alert]');e.textContent=t;e.hidden=false;for(const i of L)$(i).value='';$(L[0]||'pw1').focus()};f.querySelector('input').focus();
+ f.onsubmit=e=>{e.preventDefault();
+  if(step===1)return passOK($('pw0').value)?pwForm(2):bad('지금 비밀번호가 맞지 않습니다.','pw0');
+  const a=$('pw1').value,b=$('pw2').value;
+  if(!/^[0-9]{4}$/.test(a))return bad('새 비밀번호는 숫자 4자리로 넣어 주세요.','pw1','pw2');
+  if(a!==b)return bad('두 비밀번호가 서로 다릅니다. 새 비밀번호를 다시 두 번 넣어 주세요.','pw1','pw2');
+  if(passOK(a))return bad('지금 쓰는 비밀번호와 같습니다. 다른 숫자를 넣어 주세요.','pw1','pw2');
+  memPass={p:mixP(a),at:Math.max(Date.now(),(nowPass()?.at||0)+1)};let kept=true;try{localStorage.setItem(PK,JSON.stringify(memPass))}catch{kept=false}
+  $('pwbox').innerHTML=`<div class="rep"><p role="status"><b>이 기기의 비밀번호를 바꾸었습니다.</b>${kept?'':' 이 브라우저에는 저장되지 않아 새로고침하면 되돌아갑니다.'}</p><p class="soft">다른 기기는 아직 예전 비밀번호를 씁니다. 모든 기기에서 바꾸려면 아래 파일을 저장해 GitHub 저장소에 올려 주세요.</p><div class="row"><button class="go sm" id="pwfile">pass.json 저장</button><button class="sm" id="pwdone">닫기</button></div></div>`}};
+const pwFile=()=>{if(window.claude)return say('미리보기 화면에서는 파일로 저장할 수 없습니다. GitHub에 올린 사이트에서 써 주세요.');const c=nowPass();if(!c)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(c)],{type:'application/json'}));a.download='pass.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+const lock=s=>hasPass()&&s&&!s.done&&!s.re;
+const askPass=(b,t,fn)=>{document.querySelector('.pw')?.remove();const f=document.createElement('form');f.className='rep pw';f.innerHTML=`<label class="f">${t}<input type="password" maxlength="40" autocomplete="new-password" placeholder="선생님께 여쭤보세요"></label><p class="mk" style="font-size:15px" role="alert" hidden>비밀번호가 맞지 않습니다.</p><div class="row"><button class="go">확인</button><button type="button" data-pwx="1">취소</button><button type="button" class="sm" id="pwlink">비밀번호 바꾸기</button></div>`;
+ const i=f.querySelector('input');f.onsubmit=e=>{e.preventDefault();if(passOK(i.value)){f.remove();fn()}else{f.querySelector('[role=alert]').hidden=false;i.value='';i.focus()}};(b.closest('.tools,.row')||b).after(f);i.focus()};
 const grade=()=>{const s=find(cur);if(!s||s.done)return;s.done=true;if(s.start)s.used=Math.round(((stopAt||Date.now())-s.start)/1000);stopAt=0;
  for(const x of s.qs){me().seen[x.id]=(me().seen[x.id]||0)+1;mark(x)}s.end=Date.now();save();render();BOX(view).scrollIntoView()};
 $('make').onclick=()=>make($('ptype').value);
@@ -783,6 +805,7 @@ document.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.d
  else if(d.set){cur=curBy[view]=d.set;render();BOX(view).scrollIntoView()}
  else if(b.id==='estart'){find(cur).start=Date.now();save();render();BOX(view).scrollIntoView()}
  else if(b.id==="mark"){const s=find(cur);if(!lock(s))grade();else{stopAt=Date.now();askPass(b,"채점 비밀번호",grade)}}
+ else if(b.id==='pwgo')pwForm(1);else if(b.id==='pwno'||b.id==='pwdone'){$('pwbox').innerHTML='';pwIdle()}else if(b.id==='pwfile')pwFile();else if(b.id==='pwlink'){go('me');pwForm(1);$('pwsec').scrollIntoView()}
  else if(d.pwx){b.closest(".pw").remove();stopAt=0}
  else if(d.ps){const s=find(cur);if(+d.ps&&lock(s)){stopAt=0;askPass(b,'풀이를 인쇄하려면 비밀번호를 넣으세요',()=>printSet(s,1))}else printSet(s,+d.ps)}else if(d.pn)printNotes(+d.pn);else if(d.pstat)printStat();else if(d.share)share(d.share);
  else if(d.again){const w=W.find(w=>w.id===d.again);w.r=(w.r||0)+1;w.rat=Date.now();save();say(`다시 푼 횟수가 ${w.r}번이 되었습니다.`)}
@@ -792,7 +815,7 @@ document.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.d
  else if(d.repsend)sendReps();else if(d.repdel){DB.rep.splice(+d.repdel,1);store();reps()}
  else if(d.qflag){const s=find(cur),x=s.qs[+d.qflag];x.flag=!x.flag;if(x.flag)unmark(x,s.end);else{mark(x);s.end=Math.max(s.end,Date.now())}save();render()}};
 document.addEventListener('change',e=>{const i=e.target.dataset?.type,w=i&&me().W.find(w=>w.id===i);if(w){w.type=e.target.value;save();const c=e.target.closest('[data-card]');if(c){c.outerHTML=card(w);math($('out'))}}});
-const go=v=>{const V=['hello','solve','notes','practice','exam','me'];view=!user().g&&v!=='me'?'hello':V.includes(v)&&(v!=='hello')?v:'solve';$('week').hidden=view!=='notes';$('who').hidden=$('grade').hidden=!user().g;for(const i of V){$(i).hidden=i!==view}$('solve').style.display=view==='solve'?'grid':'none';
+const go=v=>{if(v!=='me'){$('pwbox').innerHTML='';pwIdle()}const V=['hello','solve','notes','practice','exam','me'];view=!user().g&&v!=='me'?'hello':V.includes(v)&&(v!=='hello')?v:'solve';$('week').hidden=view!=='notes';$('who').hidden=$('grade').hidden=!user().g;for(const i of V){$(i).hidden=i!==view}$('solve').style.display=view==='solve'?'grid':'none';
  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(view!=='hello'&&location.hash!=='#'+view)history.replaceState(null,'','#'+view);cur=curBy[view]||null;render();drawDue()};
 addEventListener('hashchange',()=>{if(!receive())go(location.hash.slice(1))});
 try{navigator.storage?.persist?.()}catch{}
