@@ -92,7 +92,7 @@ label.f{display:grid;gap:5px;font-weight:600;font-size:15px}label.f textarea,lab
 #grades{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:560px}#grades button{min-height:76px;border-radius:16px;font-weight:800;font-size:21px;background:var(--s);border-color:transparent}#grades button:hover{border-color:var(--at)}
 .urow{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1.5px dashed var(--line)}.urow span{flex:1}
 .pick{display:flex;flex-wrap:wrap;gap:8px}.pick button{gap:10px}.pick i{width:22px;height:22px;border-radius:50%;flex:none}.pick [aria-pressed=true]{border:2px solid var(--at)}
-input[type=file]{max-width:100%}footer{color:var(--soft);font-size:14px;padding-bottom:40px}
+input[type=file]{max-width:100%}footer{color:var(--soft);font-size:14px;padding-bottom:40px}.ftinfo summary{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:1.5px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink,inherit);font-weight:600;list-style:none;cursor:pointer}.ftinfo summary::-webkit-details-marker{display:none}.ftinfo summary::after{content:"▾";margin-left:8px}.ftinfo[open] summary::after{content:"▴"}.ftinfo p{margin:12px 0 0;line-height:1.7}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #own{justify-items:center;max-width:34em}#own .go{min-height:54px;padding-inline:30px;font-size:17px}#own select{width:auto;margin-left:6px}
 #drop:has(#own:not([hidden])) label.btn{background:none;border-color:var(--line);color:inherit;min-height:44px;padding:6px 16px;font-size:14px}#drop:has(#own:not([hidden])) .row{order:2}
@@ -144,7 +144,7 @@ body.pr>*:not(#print){display:none!important}body.pr #print{display:block}
 <div id="week" hidden></div>
 <div id="due" hidden></div>
 
-<div id="hello" class="stackg" style="gap:20px" hidden><h2>몇 학년인가요?</h2><div id="grades"></div><p class="soft">학년은 언제든 위에서 바꿀 수 있습니다. 가입 없이 바로 시작합니다.</p></div>
+<div id="hello" class="stackg" style="gap:20px" hidden><h2>몇 학년인가요?</h2><div id="grades"></div></div>
 
 <div id="solve" hidden>
  <div class="stackg"><div id="drop"><img id="shot" alt="올린 문제 사진" hidden><div id="ask" class="stackg"><h2>틀린 문제를 넣어 주세요</h2><p class="mouse">사진 파일을 끌어다 놓거나 붙여넣어도 됩니다.</p></div>
@@ -179,7 +179,7 @@ body.pr>*:not(#print){display:none!important}body.pr #print{display:block}
  <section class="stackg"><h2>오류 신고함</h2><div id="reps" class="stackg"></div></section>
  <section class="stackg"><h2>기록 옮기기</h2><p>기록은 이 기기의 이 브라우저에만 있습니다. 방문 기록을 지우면 함께 사라지니 가끔 파일로 저장해 두세요.</p><div class="row"><button class="go" id="exp">지금 기록을 파일로 저장</button></div><label class="f">저장한 파일 불러오기<input id="imp" type="file" accept=".json,application/json"></label></section></div>
 </main>
-<footer class="w"><p style="margin:0 0 6px;font-weight:600">본 사이트의 정보는 매월 1일 자동으로 업데이트 됩니다.</p><details style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:600;padding:8px 0">기준일과 안내</summary>2022 개정 교육과정을 기준으로 만들었습니다.<br>교육과정과 수능 제도가 바뀌었는지 매월 1일에 점검합니다.<br>최근 점검은 2026년 12월 26일이고, 교육과정 고시를 보았습니다.<br>문제와 풀이가 맞는지는 이 점검에 들어가지 않습니다.</details>학습 기록은 서버로 보내지 않고 이 브라우저에만 저장합니다. AI 풀이는 틀릴 수 있으니 답지와 꼭 비교하세요. 방문자 수는 외부 집계 서비스(Abacus)로 세며, 이름이나 학습 기록은 보내지 않습니다.</footer>
+<footer class="w"><details class="ftinfo"><summary>안내</summary><div><p><b>본 사이트의 정보는 매월 1일 자동으로 업데이트 됩니다.</b></p><p>학년은 언제든 위에서 바꿀 수 있습니다. 가입 없이 바로 시작합니다.</p><p>2022 개정 교육과정을 기준으로 만들었습니다.<br>교육과정과 수능 제도가 바뀌었는지 매월 1일에 점검합니다.<br>최근 점검은 2026년 12월 26일이고, 교육과정 고시를 보았습니다.<br>문제와 풀이가 맞는지는 이 점검에 들어가지 않습니다.</p><p>학습 기록은 서버로 보내지 않고 이 브라우저에만 저장합니다.<br>AI 풀이는 틀릴 수 있으니 답지와 꼭 비교하세요.<br>방문자 수는 외부 집계 서비스(Abacus)로 세며, 이름이나 학습 기록은 보내지 않습니다.</p></div></details></footer>
 <div id="print" aria-hidden="true"></div>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
