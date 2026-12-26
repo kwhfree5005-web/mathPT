@@ -3,7 +3,7 @@
  "short_name": "SKYmathPT",
  "description": "초4부터 고3까지 쓰는 수학 오답·유사 문제·모의고사",
  "lang": "ko",
- "id": "./",
+ "id": "/mathPT/",
  "start_url": "./",
  "scope": "./",
  "display": "minimal-ui",
